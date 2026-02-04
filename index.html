@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+
+  <!-- ================================
+       PARAMÈTRES À MODIFIER FACILEMENT
+       ================================ -->
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+
+  <title>Question très importante 💖</title>
+
+  <style>
+    /* ========= PARAMÈTRES RAPIDES ========= */
+    :root {
+      --bg-color: #fdecef;
+      --card-bg: #ffffff;
+      --primary: #ff6b81;
+      --secondary: #adb5bd;
+      --text-main: #333;
+      --radius: 22px;
+      --shadow: 0 20px 40px rgba(0,0,0,0.12);
+      --oui-width: 200px;
+      --non-width: 140px;
+      --btn-height: 56px;
+      --safe-margin: 16px;
+      --move-duration: 0.25s;
+      --base-move-distance: 120; /* px */
+    }
+
+    /* ========= RESET & BASE ========= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                   "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #ffe6ec, #fddde6);
+      overflow: hidden; /* anti-scroll */
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========= INTRO (VARIANTE BONUS) ========= */
+    .intro {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: inherit;
+      z-index: 5;
+    }
+
+    .intro.hidden {
+      display: none;
+    }
+
+    /* ========= CARD ========= */
+    .card {
+      width: min(92vw, 420px);
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 24px 36px;
+      text-align: center;
+      position: relative;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    /* ========= ZONE DES BOUTONS ========= */
+    .play-area {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      margin-top: 28px;
+    }
+
+    button {
+      height: var(--btn-height);
+      border-radius: 999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-oui {
+      width: var(--oui-width);
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 12px 25px rgba(255,107,129,0.4);
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+    }
+
+    .btn-non {
+      width: var(--non-width);
+      background: #dee2e6;
+      color: #555;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: left var(--move-duration) ease,
+                  top var(--move-duration) ease;
+    }
+
+    .counter {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      opacity: 0.65;
+    }
+
+    /* ========= OVERLAY FINAL ========= */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 236, 239, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .overlay.active {
+      display: flex;
+    }
+
+    .overlay-content {
+      background: white;
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      width: min(90vw, 360px);
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .overlay h2 {
+      margin-top: 0;
+      color: var(--primary);
+    }
+
+    /* ========= CONFETTIS / COEURS ========= */
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 20px;
+      animation: floatUp 4s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== INTRO BONUS ===== -->
+  <div class="intro" id="intro">
+    <div class="card">
+      <h1>J’ai une question…</h1>
+      <p class="subtitle">Promis, elle est importante 😇</p>
+      <button class="btn-oui" id="openQuestion">Ouvrir</button>
+    </div>
+  </div>
+
+  <!-- ===== CONTENU PRINCIPAL ===== -->
+  <div class="card" id="mainCard" style="display:none;">
+    <h1>Est-ce qu’on fait l’amour ce soir ?</h1>
+    <div class="subtitle">(interrogation très sérieuse 😇)</div>
+
+    <div class="play-area" id="playArea">
+      <button class="btn-non" id="btnNon">NON</button>
+      <button class="btn-oui" id="btnOui">OUI</button>
+    </div>
+
+    <div class="counter" id="counter">
+      Tentatives sur NON : 0
+    </div>
+  </div>
+
+  <!-- ===== OVERLAY FINAL ===== -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-content">
+      <h2>Bonne réponse 😏❤️</h2>
+      <p>Excellent choix.  
+      Ton instinct ne t’a pas trompée.</p>
+      <button class="btn-oui" onclick="location.reload()">Rejouer</button>
+    </div>
+  </div>
+
+<script>
+/* ===============================
+   LOGIQUE JS — ROBUSTE & MOBILE
+   =============================== */
+
+const btnNon = document.getElementById("btnNon");
+const btnOui = document.getElementById("btnOui");
+const playArea = document.getElementById("playArea");
+const counterEl = document.getElementById("counter");
+const overlay = document.getElementById("overlay");
+const intro = document.getElementById("intro");
+const mainCard = document.getElementById("mainCard");
+
+let attempts = 0;
+
+/* ===== INTRO ===== */
+document.getElementById("openQuestion").onclick = () => {
+  intro.classList.add("hidden");
+  mainCard.style.display = "block";
+};
+
+/* ===== UTILITAIRE DE POSITION ===== */
+function moveNonButton() {
+  attempts++;
+  counterEl.textContent = `Tentatives sur NON : ${attempts}`;
+
+  const areaRect = playArea.getBoundingClientRect();
+  const nonRect = btnNon.getBoundingClientRect();
+  const ouiRect = btnOui.getBoundingClientRect();
+
+  const margin = 16;
+  const dynamicBoost = Math.min(attempts * 8, 120);
+
+  let maxX = areaRect.width - nonRect.width - margin;
+  let maxY = areaRect.height - nonRect.height - margin;
+
+  let x, y, tries = 0;
+
+  do {
+    x = Math.random() * maxX + margin;
+    y = Math.random() * maxY + margin;
+    tries++;
+  } while (
+    tries < 10 &&
+    x + nonRect.width > (ouiRect.left - areaRect.left) - margin &&
+    x < (ouiRect.right - areaRect.left) + margin &&
+    y + nonRect.height > (ouiRect.top - areaRect.top) - margin
+  );
+
+  btnNon.style.left = `${x}px`;
+  btnNon.style.top = `${y}px`;
+}
+
+/* ===== EVENTS PC ===== */
+btnNon.addEventListener("mouseenter", moveNonButton);
+btnNon.addEventListener("mousemove", moveNonButton);
+
+/* ===== EVENTS MOBILE ===== */
+btnNon.addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  moveNonButton();
+}, { passive: false });
+
+btnNon.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  moveNonButton();
+});
+
+/* ===== OUI ===== */
+btnOui.onclick = () => {
+  overlay.classList.add("active");
+  launchHearts();
+};
+
+/* ===== COEURS ===== */
+function launchHearts() {
+  for (let i = 0; i < 24; i++) {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (16 + Math.random() * 16) + "px";
+    heart.style.animationDuration = (3 + Math.random() * 2) + "s";
+    document.body.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 5000);
+  }
+}
+</script>
+</body>
+</html>
